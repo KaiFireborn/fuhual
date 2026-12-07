@@ -19,6 +19,29 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 
 * QWERTY with dedicated numbers, arrows, and modifiers. Hold Fn for F1–F12 across the number row and for extra symbols and navigation.
 * Fn+Enter sends Insert.
+* Fn+Backspace sends Delete. Fn+H/J/K/L sends §, backslash, pipe, and ±, respectively; no extra Shift is needed.
+* The key left of Enter (`3,11`) types `-` or `_`. `/` and `?` are on `7,10`, immediately left of Right Shift (`7,11`).
+* Screenshots use the same vertical order and HID codes as Kyriel: Fn+`3,11` sends F17 (window), Fn+`5,11` sends F16 (monitor), and Fn+`7,11` sends F24 (region).
 * Hold Mirror to swap the paired keys in the top four rows from the split outward; the bottom row and the four unpaired right keys remain unchanged.
 * Left encoder: previous/next track and play/pause. Right encoder: volume and mute. Hold Fn to use the left encoder for RGB brightness and its push for the RGB toggle.
 * RGB Matrix starts with Kyriel-derived gold-to-red typing ripples and steady, dim gold underglow. The LED map follows PCB chain order (36 left / 41 right), not visual key order.
+
+### Linux AltGr symbols
+
+Use the same `custom` host layout as Kyriel. FuHual's firmware translates its AltGr positions to the existing Kyriel key combinations; no separate host layout is required. AltGr+Q types `ā` (hold Shift for `Ā`), and AltGr+arrow types the corresponding arrow character. Plain and Shift+arrow still navigate; Fn+arrow still sends Home, End, Page Up, or Page Down.
+
+AltGr+D/C types `[` and `]`; AltGr+F/V types `{` and `}`. AltGr+G/B types `⇐` and `⇒`, AltGr+T types `⇔`, and AltGr+M types `∨`. AltGr+S still types `ß`. Shift+AltGr is only needed for the uppercase AltGr letters.
+
+In the KLE-ng diagrams: base is centered, orange Fn is bottom-left, blue Shift is top-left, purple AltGr is top-right, and uppercase AltGr letters are middle-right. Grey PCB coordinates are bottom-right.
+
+The KLE-ng display files put the PCB coordinates in the bottom-right legend. For KiCad kbplacer, make a copy with the coordinates back in the top-left legend and the bottom-right legends cleared; kbplacer uses the bottom-right slot for layout options.
+
+## Offline layout previews
+
+To regenerate and open the combined FuHual preview, run `keyboards/fuhual/scripts/preview.sh`. It writes `FuHual Preview.svg` next to the script and opens it with `xdg-open`.
+
+From QMK's root, render either KLE-ng export or both in one image:
+
+    python keyboards/fuhual/scripts/render_layout.py "../FuHual/FuHual LEFT/FuHual LEFT.json" "../FuHual/FuHual RIGHT/FuHual RIGHT.json" -o "keyboards/fuhual/scripts/FuHual Preview.svg"
+
+The renderer reads the keys, geometry, legend positions, sizes, and colors directly from the normalized KLE-ng JSON. It uses Python's standard library for SVG; to get PNG, choose a `.png` output and have `rsvg-convert` (librsvg) on PATH. No website or firmware build is needed. This is a KLE-ng-style renderer for plain-text legends, not a full clone of the web editor's rich-text renderer.
