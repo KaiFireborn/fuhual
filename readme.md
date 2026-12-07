@@ -19,15 +19,15 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 
 * QWERTY with dedicated numbers, arrows, and modifiers. Hold Fn for F1–F12 across the number row and for extra symbols and navigation.
 * Fn+Enter sends Insert.
-* Fn+Backspace sends Delete. Fn+H/J/K/L sends §, backslash, pipe, and ±, respectively; no extra Shift is needed.
+* Fn+Backspace sends Delete. Fn+Z/X/C/V sends §, backslash, pipe, and ±, respectively; no extra Shift is needed.
 * The key left of Enter (`3,11`) types `-` or `_`. `/` and `?` are on `7,10`, immediately left of Right Shift (`7,11`).
 * Fn+T/G/B captures a window, the current monitor, or a region, top to bottom (F17/F16/F24, as on Kyriel). The right-hand Fn column at `3,11`, `5,11`, and `7,11` sends Fast Forward, Play/Pause, and Next Track, respectively. Fast Forward requires player support.
 * Hold Mirror to swap the paired keys in the top four rows from the split outward; the bottom row and the four unpaired right keys remain unchanged.
 * While Mirror is held, swapped positions on both halves get a dim Kyriel Cosm tangerine cue. Fn and AltGr highlights follow the swap table and take precedence on assigned keys.
 * Left encoder: previous/next track and play/pause. Right encoder: volume and mute. Hold Fn to use the left encoder for RGB brightness and its push for the RGB toggle.
 * RGB Matrix starts with Kyriel-derived gold-to-red typing ripples and steady, dim gold underglow. The LED map follows PCB chain order (36 left / 41 right), not visual key order.
-* Fn+Z/X lowers/raises RGB brightness, Fn+C toggles underglow separately for the current session, and Fn+V toggles all RGB. The Fn+left encoder shortcuts still work.
-* Right-hand mouse controls: hold Fn and use I for up, M/comma/period for left/down/right, Y/U for left/right click, and O/P to scroll up/down. These keys light white with Fn.
+* Fn+M/comma lowers/raises RGB brightness, Fn+period toggles underglow separately for the current session, and Fn+slash toggles all RGB. The Fn+left encoder shortcuts still work.
+* Right-hand mouse controls: hold Fn and use I for up, J/K/L for left/down/right, Y/U for left/right click, and O/P to scroll up/down. These keys light white with Fn.
 * Hold Fn to light only its assigned keys: gold for function keys, white for navigation, vermilion for punctuation, tangerine for media, and Cornell red for screenshots and RGB toggle. AltGr highlights symbols with Kyriel's Sym vermilion; Shift+AltGr accents uppercase variants in tangerine. Fn takes priority if both are held.
 
 ### Linux AltGr symbols
