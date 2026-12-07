@@ -26,6 +26,7 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 * While Mirror is held, swapped positions on both halves get a dim Kyriel Cosm tangerine cue. Fn and AltGr highlights follow the swap table and take precedence on assigned keys.
 * Left encoder: previous/next track and play/pause. Right encoder: volume and mute. Hold Fn to use the left encoder for RGB brightness and its push for the RGB toggle.
 * RGB Matrix starts with Kyriel-derived gold-to-red typing ripples and steady, dim gold underglow. The LED map follows PCB chain order (36 left / 41 right), not visual key order.
+* Fn+Z/X lowers/raises RGB brightness, Fn+C toggles underglow separately for the current session, and Fn+V toggles all RGB. The Fn+left encoder shortcuts still work.
 * Hold Fn to light only its assigned keys: gold for function keys, white for navigation, vermilion for punctuation, tangerine for media, and Cornell red for screenshots and RGB toggle. AltGr highlights symbols with Kyriel's Sym vermilion; Shift+AltGr accents uppercase variants in tangerine. Fn takes priority if both are held.
 
 ### Linux AltGr symbols

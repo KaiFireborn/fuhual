@@ -5,6 +5,7 @@
 #include "transactions.h"
 
 enum layers { BASE, FN };
+enum custom_keycodes { FH_GLOW = SAFE_RANGE };
 
 // Translate FuHual's symbol positions to the HID chords used by Kyriel.
 #define ALTGR_OVERRIDE(name, key, output, suppressed)                                             \
@@ -55,7 +56,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,          KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,
         _______, _______, _______, _______, _______, KC_F17,        _______, _______, _______, _______, _______, KC_MFFD, KC_INS,
         _______, _______, _______, _______, _______, KC_F16,        KC_NUBS, KC_BSLS, S(KC_BSLS), S(KC_NUBS), _______, KC_MPLY,
-        _______, _______, _______, _______, _______, KC_F24,        _______, _______, _______, _______, _______, KC_MNXT, KC_PGUP,
+        _______, RM_VALD, RM_VALU, FH_GLOW, RM_TOGG, KC_F24,        _______, _______, _______, _______, _______, KC_MNXT, KC_PGUP,
         _______, _______, _______, _______, _______, _______,       _______, KC_DEL,  _______, _______, KC_HOME, KC_PGDN, KC_END,
                                                    RM_TOGG,        _______
     )
@@ -98,6 +99,9 @@ static enum indicator_color fn_indicator_color(uint16_t keycode) {
         case KC_F17:
         case KC_F24:
         case RM_TOGG:
+        case RM_VALD:
+        case RM_VALU:
+        case FH_GLOW:
             return IND_RED;
         case KC_MFFD:
         case KC_MPLY:
@@ -156,18 +160,34 @@ static bool symbol_indicator_capital(uint16_t code) {
     return code == KC_Q || code == KC_A || code == KC_O || code == KC_U;
 }
 
-static bool remote_mirror;
+enum indicator_state { STATE_MIRROR = 1 << 0, STATE_NO_UNDERGLOW = 1 << 1 };
+static uint8_t remote_indicators;
+static bool    underglow_off;
 
-static void mirror_sync_handler(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == FH_GLOW) {
+        if (record->event.pressed) {
+            underglow_off = !underglow_off;
+        }
+        return false;
+    }
+    return true;
+}
+
+static uint8_t indicator_state(void) {
+    return (is_swap_hands_on() ? STATE_MIRROR : 0) | (underglow_off ? STATE_NO_UNDERGLOW : 0);
+}
+
+static void indicator_sync_handler(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
     (void)out_size;
     (void)out_data;
-    if (in_size == sizeof(remote_mirror)) {
-        remote_mirror = *(const bool *)in_data;
+    if (in_size == sizeof(remote_indicators)) {
+        remote_indicators = *(const uint8_t *)in_data;
     }
 }
 
 void keyboard_post_init_user(void) {
-    transaction_register_rpc(FUHUAL_MIRROR_SYNC, mirror_sync_handler);
+    transaction_register_rpc(FUHUAL_INDICATOR_SYNC, indicator_sync_handler);
 }
 
 void housekeeping_task_user(void) {
@@ -175,13 +195,13 @@ void housekeeping_task_user(void) {
         return;
     }
     static uint32_t last_attempt, last_success;
-    static bool     last_sent;
-    const bool      mirror = is_swap_hands_on();
+    static uint8_t  last_sent;
+    const uint8_t   indicators = indicator_state();
     // Retry promptly after a change, and refresh after a split reconnect.
-    if (timer_elapsed32(last_attempt) >= 20 && (mirror != last_sent || timer_elapsed32(last_success) >= 500)) {
+    if (timer_elapsed32(last_attempt) >= 20 && (indicators != last_sent || timer_elapsed32(last_success) >= 500)) {
         last_attempt = timer_read32();
-        if (transaction_rpc_send(FUHUAL_MIRROR_SYNC, sizeof(mirror), &mirror)) {
-            last_sent    = mirror;
+        if (transaction_rpc_send(FUHUAL_INDICATOR_SYNC, sizeof(indicators), &indicators)) {
+            last_sent    = indicators;
             last_success = last_attempt;
         }
     }
@@ -203,11 +223,13 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     const uint8_t mods    = get_mods();
     const bool    fn      = layer_state_is(FN);
     const bool    symbols = (mods & MOD_BIT(KC_RALT)) && !(mods & (MOD_MASK_CTRL | MOD_MASK_GUI | MOD_BIT(KC_LALT)));
-    const bool    mirror  = is_keyboard_master() ? is_swap_hands_on() : remote_mirror;
+    const uint8_t state   = is_keyboard_master() ? indicator_state() : remote_indicators;
+    const bool    mirror  = state & STATE_MIRROR;
     const RGB     tint    = hsv_to_rgb((HSV){15, 144, value / 3});
+    const RGB     glow    = state & STATE_NO_UNDERGLOW ? palette[IND_OFF] : gold;
     for (uint8_t i = led_min; i < led_max; ++i) {
         if (g_led_config.flags[i] & LED_FLAG_UNDERGLOW) {
-            rgb_matrix_set_color(i, gold.r, gold.g, gold.b);
+            rgb_matrix_set_color(i, glow.r, glow.g, glow.b);
         }
     }
     if (fn || symbols || mirror) {
