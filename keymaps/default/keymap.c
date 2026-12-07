@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include QMK_KEYBOARD_H
+#include "transactions.h"
 
 enum layers { BASE, FN };
 
@@ -151,6 +152,37 @@ static bool symbol_indicator_capital(uint16_t code) {
     return code == KC_Q || code == KC_A || code == KC_O || code == KC_U;
 }
 
+static bool remote_mirror;
+
+static void mirror_sync_handler(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
+    (void)out_size;
+    (void)out_data;
+    if (in_size == sizeof(remote_mirror)) {
+        remote_mirror = *(const bool *)in_data;
+    }
+}
+
+void keyboard_post_init_user(void) {
+    transaction_register_rpc(FUHUAL_MIRROR_SYNC, mirror_sync_handler);
+}
+
+void housekeeping_task_user(void) {
+    if (!is_keyboard_master()) {
+        return;
+    }
+    static uint32_t last_attempt, last_success;
+    static bool     last_sent;
+    const bool      mirror = is_swap_hands_on();
+    // Retry promptly after a change, and refresh after a split reconnect.
+    if (timer_elapsed32(last_attempt) >= 20 && (mirror != last_sent || timer_elapsed32(last_success) >= 500)) {
+        last_attempt = timer_read32();
+        if (transaction_rpc_send(FUHUAL_MIRROR_SYNC, sizeof(mirror), &mirror)) {
+            last_sent    = mirror;
+            last_success = last_attempt;
+        }
+    }
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     const uint8_t value = rgb_matrix_get_val();
     // clang-format off
@@ -167,28 +199,38 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     const uint8_t mods    = get_mods();
     const bool    fn      = layer_state_is(FN);
     const bool    symbols = (mods & MOD_BIT(KC_RALT)) && !(mods & (MOD_MASK_CTRL | MOD_MASK_GUI | MOD_BIT(KC_LALT)));
+    const bool    mirror  = is_keyboard_master() ? is_swap_hands_on() : remote_mirror;
+    const RGB     tint    = hsv_to_rgb((HSV){15, 144, value / 3});
     for (uint8_t i = led_min; i < led_max; ++i) {
         if (g_led_config.flags[i] & LED_FLAG_UNDERGLOW) {
             rgb_matrix_set_color(i, gold.r, gold.g, gold.b);
         }
     }
-    if (fn || symbols) {
+    if (fn || symbols || mirror) {
         for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
             for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
                 const uint8_t led = g_led_config.matrix_co[row][col];
                 if (led < led_min || led >= led_max) {
                     continue;
                 }
-                const keypos_t       pos   = {.col = col, .row = row};
-                const uint16_t       base  = keymap_key_to_keycode(BASE, pos);
-                enum indicator_color color = IND_OFF;
+                keypos_t pos = {.col = col, .row = row};
+                if (mirror) {
+                    memcpy_P(&pos, &hand_swap_config[row][col], sizeof(pos));
+                }
+                const bool           swapped = pos.row != row || pos.col != col;
+                const uint16_t       base    = keymap_key_to_keycode(BASE, pos);
+                enum indicator_color color   = IND_OFF;
                 if (fn) {
                     color = fn_indicator_color(keymap_key_to_keycode(FN, pos));
                 } else if (symbol_indicator_key(base)) {
                     color = (mods & MOD_MASK_SHIFT) && symbol_indicator_capital(base) ? IND_TANGERINE : IND_VERMILION;
                 }
-                const RGB rgb = palette[color];
-                rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
+                if (mirror && swapped && color == IND_OFF) {
+                    rgb_matrix_set_color(led, tint.r, tint.g, tint.b);
+                } else if (fn || symbols) {
+                    const RGB rgb = palette[color];
+                    rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
+                }
             }
         }
     }
