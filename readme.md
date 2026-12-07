@@ -25,6 +25,7 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 * Hold Mirror to swap the paired keys in the top four rows from the split outward; the bottom row and the four unpaired right keys remain unchanged.
 * Left encoder: previous/next track and play/pause. Right encoder: volume and mute. Hold Fn to use the left encoder for RGB brightness and its push for the RGB toggle.
 * RGB Matrix starts with Kyriel-derived gold-to-red typing ripples and steady, dim gold underglow. The LED map follows PCB chain order (36 left / 41 right), not visual key order.
+* Hold Fn to light only its assigned keys: gold for function keys, white for navigation, vermilion for punctuation, and Cornell red for screenshots and RGB toggle. AltGr highlights symbols with Kyriel's Sym vermilion; Shift+AltGr accents uppercase variants in tangerine. Fn takes priority if both are held.
 
 ### Linux AltGr symbols
 

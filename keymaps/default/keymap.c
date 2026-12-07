@@ -85,12 +85,111 @@ const keypos_t PROGMEM hand_swap_config[MATRIX_ROWS][MATRIX_COLS] = {
 const uint8_t PROGMEM encoder_hand_swap_config[NUM_ENCODERS] = {0, 1};
 // clang-format on
 
+// Kyriel's palette, with value always limited by FuHual's RGB setting.
+enum indicator_color { IND_OFF, IND_GOLD, IND_VERMILION, IND_TANGERINE, IND_WHITE, IND_RED, IND_COUNT };
+
+static enum indicator_color fn_indicator_color(uint16_t keycode) {
+    switch (keycode) {
+        case KC_NO:
+        case KC_TRNS:
+            return IND_OFF;
+        case KC_F16:
+        case KC_F17:
+        case KC_F24:
+        case RM_TOGG:
+            return IND_RED;
+        case KC_INS:
+        case KC_DEL:
+        case KC_HOME:
+        case KC_END:
+        case KC_PGUP:
+        case KC_PGDN:
+            return IND_WHITE;
+        case KC_NUBS:
+        case KC_BSLS:
+        case S(KC_BSLS):
+        case S(KC_NUBS):
+            return IND_VERMILION;
+        default:
+            return IND_GOLD;
+    }
+}
+
+static bool symbol_indicator_key(uint16_t keycode) {
+    // FuHual's distinct AltGr legends, including the native Kyriel chords.
+    switch (keycode) {
+        case KC_2 ... KC_0:
+        case KC_Q:
+        case KC_U:
+        case KC_O:
+        case KC_A:
+        case KC_S:
+        case KC_D:
+        case KC_F:
+        case KC_G:
+        case KC_X:
+        case KC_C:
+        case KC_V:
+        case KC_B:
+        case KC_N:
+        case KC_M:
+        case KC_T:
+        case KC_GRV:
+        case KC_EQL:
+        case KC_MINS:
+        case KC_QUOT:
+        case KC_COMM:
+        case KC_DOT:
+        case KC_RGHT ... KC_UP:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static bool symbol_indicator_capital(uint16_t code) {
+    return code == KC_Q || code == KC_A || code == KC_O || code == KC_U;
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    // Kyriel's gold underglow, dimmed independently of the typing effect.
-    const RGB gold = hsv_to_rgb((HSV){34, 221, rgb_matrix_get_val() / 2});
+    const uint8_t value = rgb_matrix_get_val();
+    // clang-format off
+    const RGB palette[IND_COUNT] = {
+        [IND_OFF]       = {0, 0, 0},
+        [IND_GOLD]      = hsv_to_rgb((HSV){34, 221, value}),
+        [IND_VERMILION] = hsv_to_rgb((HSV){3, 182, value}),
+        [IND_TANGERINE] = hsv_to_rgb((HSV){15, 144, value}),
+        [IND_WHITE]     = hsv_to_rgb((HSV){202, 4, value}),
+        [IND_RED]       = hsv_to_rgb((HSV){2, 215, value}),
+    };
+    // clang-format on
+    const RGB     gold    = hsv_to_rgb((HSV){34, 221, value / 2});
+    const uint8_t mods    = get_mods();
+    const bool    fn      = layer_state_is(FN);
+    const bool    symbols = (mods & MOD_BIT(KC_RALT)) && !(mods & (MOD_MASK_CTRL | MOD_MASK_GUI | MOD_BIT(KC_LALT)));
     for (uint8_t i = led_min; i < led_max; ++i) {
         if (g_led_config.flags[i] & LED_FLAG_UNDERGLOW) {
             rgb_matrix_set_color(i, gold.r, gold.g, gold.b);
+        }
+    }
+    if (fn || symbols) {
+        for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
+            for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
+                const uint8_t led = g_led_config.matrix_co[row][col];
+                if (led < led_min || led >= led_max) {
+                    continue;
+                }
+                const keypos_t       pos   = {.col = col, .row = row};
+                const uint16_t       base  = keymap_key_to_keycode(BASE, pos);
+                enum indicator_color color = IND_OFF;
+                if (fn) {
+                    color = fn_indicator_color(keymap_key_to_keycode(FN, pos));
+                } else if (symbol_indicator_key(base)) {
+                    color = (mods & MOD_MASK_SHIFT) && symbol_indicator_capital(base) ? IND_TANGERINE : IND_VERMILION;
+                }
+                const RGB rgb = palette[color];
+                rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
+            }
         }
     }
     return false;
