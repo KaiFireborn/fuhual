@@ -21,7 +21,7 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 * Fn+Enter sends Insert.
 * Fn+Backspace sends Delete. Fn+H/J/K/L sends §, backslash, pipe, and ±, respectively; no extra Shift is needed.
 * The key left of Enter (`3,11`) types `-` or `_`. `/` and `?` are on `7,10`, immediately left of Right Shift (`7,11`).
-* Screenshots use the same vertical order and HID codes as Kyriel: Fn+`3,11` sends F17 (window), Fn+`5,11` sends F16 (monitor), and Fn+`7,11` sends F24 (region).
+* Fn+T/G/B captures a window, the current monitor, or a region, top to bottom (F17/F16/F24, as on Kyriel). The right-hand column at `3,11`, `5,11`, and `7,11` is an alternate way to trigger the same actions.
 * Hold Mirror to swap the paired keys in the top four rows from the split outward; the bottom row and the four unpaired right keys remain unchanged.
 * While Mirror is held, swapped positions on both halves get a dim Kyriel Cosm tangerine cue. Fn and AltGr highlights follow the swap table and take precedence on assigned keys.
 * Left encoder: previous/next track and play/pause. Right encoder: volume and mute. Hold Fn to use the left encoder for RGB brightness and its push for the RGB toggle.
