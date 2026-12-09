@@ -192,7 +192,7 @@ static uint8_t keypad_keycode(uint16_t keycode) {
             return KC_PENT;
         case KC_GRV:
             return KC_PPLS;
-        case KC_X:
+        case KC_QUOT:
             return KC_PAST;
         case KC_BSPC:
             return KC_NUM;
