@@ -29,6 +29,7 @@ The schematic calls the rail 3.3 V, but the [SK6812MINI-E Rev. 02 datasheet](htt
 * Fn+M/comma lowers/raises RGB brightness, Fn+period toggles underglow separately for the current session, and Fn+slash toggles all RGB. The Fn+left encoder shortcuts still work.
 * Right-hand mouse controls: hold Fn and use I for up, J/K/L for left/down/right, Y/U for left/right click, and O/P to scroll up/down. These keys light white with Fn.
 * Hold Fn to light only its assigned keys: gold for function keys, white for navigation, vermilion for punctuation, tangerine for media, and Cornell red for screenshots and RGB toggle. AltGr highlights symbols with Kyriel's Sym vermilion; Shift+AltGr accents uppercase variants in tangerine. Fn takes priority if both are held.
+* Tap Caps by itself to send Caps Lock; the Caps key glows warm orange-white when the host reports Caps Lock on. If the host remaps Caps Lock, a tap follows that mapping. Hold Caps to highlight and send real keypad codes: the number row, `/`, `-`, `=`, `.`, and Enter match their keypad equivalents; P is keypad plus, X is keypad multiply, and Backspace is Num Lock. Using any other key while holding Caps cancels the tap, and Fn takes priority over keypad mappings.
 
 ### Linux AltGr symbols
 
@@ -36,7 +37,7 @@ Use the same `custom` host layout as Kyriel. FuHual's firmware translates its Al
 
 AltGr+D/C types `[` and `]`; AltGr+F/V types `{` and `}`. AltGr+G/B types `⇐` and `⇒`, AltGr+T types `⇔`, and AltGr+M types `∨`. AltGr+S still types `ß`. Shift+AltGr is only needed for the uppercase AltGr letters.
 
-In the KLE-ng diagrams: base is centered, orange Fn is bottom-left, blue Shift is top-left, purple AltGr is top-right, and uppercase AltGr letters are middle-right. Grey PCB coordinates are bottom-right.
+In the KLE-ng diagrams: base is centered, orange Fn is bottom-left, blue Shift is top-left, purple AltGr is top-right, and uppercase AltGr letters are middle-right. Grey PCB coordinates are bottom-right. Deep blue front legends show the held-Caps keypad bindings.
 
 The KLE-ng display files put the PCB coordinates in the bottom-right legend. For KiCad kbplacer, make a copy with the coordinates back in the top-left legend and the bottom-right legends cleared; kbplacer uses the bottom-right slot for layout options.
 
